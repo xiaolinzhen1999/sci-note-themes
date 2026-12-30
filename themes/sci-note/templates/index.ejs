@@ -1,0 +1,136 @@
+<%
+  var cfg = (site && site.customConfig) || {};
+  var currentPage = (typeof pagination !== 'undefined' && pagination && pagination.currentPage) ? pagination.currentPage : 1;
+  var isFirstPage = currentPage === 1;
+
+  var eyebrow = typeof cfg.heroEyebrow === 'string' ? cfg.heroEyebrow : 'NOTES ON LIFE, MARKETS AND LIGHT';
+  var heroTitle = (typeof cfg.heroTitle === 'string' && cfg.heroTitle.trim()) ? cfg.heroTitle : '在生命、市场与光影之间。';
+  var heroSubtitle = (typeof cfg.heroSubtitle === 'string' && cfg.heroSubtitle.trim()) ? cfg.heroSubtitle : '记录科学探索、金融研究、摄影实践与工程制作。以观察为起点，以研究和实践为方法。';
+  var topics = Array.isArray(cfg.heroTopics) ? cfg.heroTopics : [{ label: '科学' }, { label: '金融' }, { label: '摄影' }, { label: '工程' }];
+  // 配置已存在时尊重空字符串：留空 / 只有空白 = 不显示标题；未配置过才用默认文案。
+  var researchTitle = typeof cfg.researchTitle === 'string' ? cfg.researchTitle.trim() : '研究领域 / RESEARCH AREAS';
+  var areas = Array.isArray(cfg.researchAreas) ? cfg.researchAreas : [
+    { icon: 'dna', title: '生物科学', subtitle: 'Biochemistry · Cell Biology · Bioinformatics' },
+    { icon: 'chart', title: '金融研究', subtitle: 'Quantitative Finance · Value Investing' },
+    { icon: 'camera', title: '摄影与光学', subtitle: 'Photography · Vintage Optics' },
+    { icon: 'wrench', title: '实验与制作', subtitle: 'Projects · Engineering · DIY' }
+  ];
+
+  var requestedWindow = parseInt(cfg.newPostDays, 10);
+  var newPostDays = (isNaN(requestedWindow) || requestedWindow < 1) ? 14 : requestedWindow;
+  var nowSeconds = Number(site && site.utils && site.utils.now);
+  if (!isFinite(nowSeconds) || nowSeconds <= 0) nowSeconds = Date.now() / 1000;
+  var nowMs = nowSeconds * 1000;
+  var newPostWindowMs = newPostDays * 24 * 60 * 60 * 1000;
+
+  // 研究领域与同名 Gridea 分类一一对应；slug 只用于名称不变时兼容分类改名。
+  var researchCategorySlugs = {
+    '生物科学': 'bio',
+    '金融研究': 'Value-Investing',
+    '摄影与光学': 'Vintage-Optics',
+    '实验与制作': 'Engineering'
+  };
+  var areaNames = {};
+  var areaBySlug = {};
+  areas.forEach(function(area) {
+    if (!area || !area.title) return;
+    areaNames[area.title] = true;
+    if (researchCategorySlugs[area.title]) areaBySlug[researchCategorySlugs[area.title]] = area.title;
+  });
+
+  var researchStats = {};
+  areas.forEach(function(area) {
+    if (area && area.title) researchStats[area.title] = { link: '', latestAt: 0, badgeUntil: 0 };
+  });
+
+  var allSitePosts = Array.isArray(site && site.posts) ? site.posts : (posts || []);
+  allSitePosts.forEach(function(post) {
+    if (!post || post.published === false || post.hideInList === true) return;
+    var publishedAt = Date.parse(post.date || post.createdAt);
+    (post.categories || []).forEach(function(category) {
+      if (!category) return;
+      var areaTitle = areaNames[category.name] ? category.name : areaBySlug[category.slug];
+      if (!areaTitle || !researchStats[areaTitle]) return;
+      var stat = researchStats[areaTitle];
+      if (!stat.link && category.link) stat.link = category.link;
+      // 只把已经发表的文章计入“新文章”，未来时间不参与。
+      if (!isNaN(publishedAt) && publishedAt <= nowMs && publishedAt > stat.latestAt) stat.latestAt = publishedAt;
+    });
+  });
+
+  areas.forEach(function(area) {
+    if (!area || !area.title || !researchStats[area.title]) return;
+    var stat = researchStats[area.title];
+    stat.badgeUntil = stat.latestAt ? (stat.latestAt + newPostWindowMs) : 0;
+  });
+%>
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: themeConfig.siteName }) %>
+  </head>
+  <body class="home-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+
+      <main class="site-main">
+        <% if (isFirstPage) { %>
+          <section class="hero" aria-labelledby="hero-title">
+            <% if (eyebrow) { %>
+              <p class="hero-eyebrow"><%= eyebrow %></p>
+            <% } %>
+            <h1 class="hero-title" id="hero-title"><%= heroTitle %></h1>
+            <% if (heroSubtitle) { %>
+              <p class="hero-subtitle"><%= heroSubtitle %></p>
+            <% } %>
+            <% if (topics.length) { %>
+              <ul class="hero-topics" aria-label="主题">
+                <% topics.forEach(function(topic) { %>
+                  <% var label = typeof topic === 'string' ? topic : (topic && (topic.label || topic.text)) || ''; %>
+                  <% if (label) { %>
+                    <li class="topic-chip"><%= label %></li>
+                  <% } %>
+                <% }); %>
+              </ul>
+            <% } %>
+          </section>
+
+          <section class="research-section<%= researchTitle ? '' : ' research-section-no-title' %>" id="research"<% if (researchTitle) { %> aria-labelledby="research-title"<% } else { %> aria-label="研究领域"<% } %>>
+            <% if (researchTitle) { %>
+              <h2 class="section-heading" id="research-title"><%= researchTitle %></h2>
+            <% } %>
+            <% if (areas.length) { %>
+              <div class="research-grid">
+                <% areas.forEach(function(area) { %>
+                  <%
+                    var stat = (area && researchStats[area.title]) || { link: '', latestAt: 0, badgeUntil: 0 };
+                    var areaHref = stat.link;
+                    var hasNewPost = stat.latestAt > 0 && nowMs <= stat.badgeUntil;
+                  %>
+                  <% if (areaHref) { %>
+                    <a class="research-area research-area-link" href="<%= areaHref %>" aria-label="查看「<%= area.title %>」分类归档">
+                      <% if (hasNewPost) { %><span class="research-area-badge" data-new-since="<%= stat.latestAt %>" data-new-until="<%= stat.badgeUntil %>">有新文章</span><% } %>
+                      <%- include('./includes/research-icon', { icon: area.icon || 'dna' }) %>
+                      <h3 class="research-area-title"><%= area.title %></h3>
+                      <% if (area.subtitle) { %><p class="research-area-sub"><%= area.subtitle %></p><% } %>
+                    </a>
+                  <% } else { %>
+                    <div class="research-area">
+                      <% if (hasNewPost) { %><span class="research-area-badge" data-new-since="<%= stat.latestAt %>" data-new-until="<%= stat.badgeUntil %>">有新文章</span><% } %>
+                      <%- include('./includes/research-icon', { icon: (area && area.icon) || 'dna' }) %>
+                      <h3 class="research-area-title"><%= area ? area.title : '' %></h3>
+                      <% if (area && area.subtitle) { %><p class="research-area-sub"><%= area.subtitle %></p><% } %>
+                    </div>
+                  <% } %>
+                <% }); %>
+              </div>
+            <% } %>
+          </section>
+        <% } %>
+      </main>
+
+      <%- include('./includes/footer') %>
+    </div>
+    <script src="/scripts/home.js?v=<%= site.utils.now %>"></script>
+  </body>
+</html>

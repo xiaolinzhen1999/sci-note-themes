@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: '标签 | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="listing-section taxonomy-section" aria-labelledby="page-title">
+          <div class="latest-head listing-head">
+            <h1 class="section-heading" id="page-title">标签</h1>
+            <span class="section-kicker">TAGS</span>
+          </div>
+          <% var allTags = tags || []; %>
+          <% if (allTags.length) { %>
+            <div class="tag-cloud">
+              <% allTags.forEach(function(tag) { %>
+                <a class="tag-pill" href="<%= tag.link %>">
+                  <span><%= tag.name %></span>
+                  <% if (tag.count) { %><span class="tag-pill-count"><%= tag.count %></span><% } %>
+                </a>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="empty-note">这里还没有标签。</p>
+          <% } %>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+  </body>
+</html>

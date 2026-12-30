@@ -1,0 +1,9 @@
+<%
+  var footerCfg = (site && site.customConfig) || {};
+  var footerText = typeof footerCfg.footerTagline === 'string' ? footerCfg.footerTagline.trim() : '';
+%>
+<% if (footerText) { %>
+<footer class="site-footer">
+  <p class="site-footer-text"><%= footerText %></p>
+</footer>
+<% } %>

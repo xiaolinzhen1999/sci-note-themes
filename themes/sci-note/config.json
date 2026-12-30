@@ -1,0 +1,296 @@
+{
+  "name": "sci-note",
+  "version": "2.5.0",
+  "author": "xiaolinzhen",
+  "description": "为个人知识档案而作的留白式编辑主题。支持前景宽度、8 组白天配色、随系统首选的日夜切换与固定夜间配色；文章页右下角集成模式切换、分享与回到顶部，代码块与 Markdown 阅读样式经过减重优化，并以滚动条预留槽保持页面横向稳定。",
+  "engine": "ejs",
+  "templateEngine": "ejs",
+  "customConfig": [
+    {
+      "name": "heroEyebrow",
+      "label": "眉题（英文小标）",
+      "group": "首页 · 主视觉",
+      "type": "input",
+      "value": "NOTES ON LIFE, MARKETS AND LIGHT",
+      "note": "显示在主标题上方，建议使用简短的全大写英文。留空则不显示。"
+    },
+    {
+      "name": "heroTitle",
+      "label": "主标题",
+      "group": "首页 · 主视觉",
+      "type": "textarea",
+      "value": "在生命、市场与光影之间。",
+      "note": "首页最醒目的中文标题。"
+    },
+    {
+      "name": "heroSubtitle",
+      "label": "副标题 / 导语",
+      "group": "首页 · 主视觉",
+      "type": "textarea",
+      "value": "记录科学探索、金融研究、摄影实践与工程制作。以观察为起点，以研究和实践为方法。",
+      "note": "位于主标题下方，用一两句话说明写作范围。"
+    },
+    {
+      "name": "heroTopics",
+      "label": "主题标签",
+      "group": "首页 · 主视觉",
+      "type": "array",
+      "value": [
+        { "label": "科学" },
+        { "label": "金融" },
+        { "label": "摄影" },
+        { "label": "工程" }
+      ],
+      "arrayItems": [
+        {
+          "name": "label",
+          "label": "标签文字",
+          "type": "input",
+          "value": ""
+        }
+      ],
+      "note": "显示在导语下方的浅灰色胶囊标签。"
+    },
+    {
+      "name": "foregroundWidth",
+      "label": "前景宽度（px）",
+      "group": "首页 · 主视觉",
+      "type": "input",
+      "value": "922",
+      "note": "整站前景容器的最大宽度，填正整数（如 922 或 980px，也可只写数字）。默认 922；空值、非整数、非数字或非正数回退为 922。"
+    },
+    {
+      "name": "researchTitle",
+      "label": "研究领域标题",
+      "group": "首页 · 研究领域",
+      "type": "input",
+      "value": "研究领域 / RESEARCH AREAS",
+      "note": "作为首页研究板块的标题。留空或只填空白时不显示标题，下方领域卡片整体上移。"
+    },
+    {
+      "name": "researchAreas",
+      "label": "研究领域条目",
+      "group": "首页 · 研究领域",
+      "type": "array",
+      "value": [
+        {
+          "icon": "dna",
+          "title": "生物科学",
+          "subtitle": "Biochemistry · Cell Biology · Bioinformatics"
+        },
+        {
+          "icon": "chart",
+          "title": "金融研究",
+          "subtitle": "Quantitative Finance · Value Investing"
+        },
+        {
+          "icon": "camera",
+          "title": "摄影与光学",
+          "subtitle": "Photography · Vintage Optics"
+        },
+        {
+          "icon": "wrench",
+          "title": "实验与制作",
+          "subtitle": "Projects · Engineering · DIY"
+        }
+      ],
+      "arrayItems": [
+        {
+          "name": "icon",
+          "label": "图标",
+          "type": "select",
+          "value": "dna",
+          "options": [
+            { "label": "DNA 双螺旋", "value": "dna" },
+            { "label": "趋势柱图", "value": "chart" },
+            { "label": "相机", "value": "camera" },
+            { "label": "扳手", "value": "wrench" },
+            { "label": "书本", "value": "book" },
+            { "label": "星芒", "value": "spark" }
+          ]
+        },
+        {
+          "name": "title",
+          "label": "领域名称",
+          "type": "input",
+          "value": ""
+        },
+        {
+          "name": "subtitle",
+          "label": "英文说明",
+          "type": "input",
+          "value": ""
+        }
+      ],
+      "note": "默认以两列大卡片展示。研究领域与同名 Gridea 分类一一对应：该分类有可见文章时，整张卡片直达其分类归档页；没有文章时仍显示卡片但不设链接。"
+    },
+    {
+      "name": "newPostDays",
+      "label": "新文章提示期（天）",
+      "group": "首页 · 新文章提示",
+      "type": "input",
+      "value": "14",
+      "note": "对应分类在这么多天内发表过可见文章时，研究领域卡片右上角显示「有新文章」。默认 14 天，浏览器会按访问时的当前时间实时判断是否到期。"
+    },
+    {
+      "name": "dayBgPreset",
+      "label": "页面背景色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#fcfcfc",
+      "note": "白天模式的整页背景。点击内置色板选色；若下方「自定义色值」非空，则以自定义色值为准。夜间模式不读取此设置。"
+    },
+    {
+      "name": "dayBgCustom",
+      "label": "页面背景色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "可填精确色值，支持 #hex、rgb()/rgba()、hsl()/hsla()，如 #fcfcfc、rgb(252,252,252)、rgba(252,252,252,0.96)、hsl(0,0%,99%)。留空使用色板；不合法的值会自动回退（先色板，再默认色）。"
+    },
+    {
+      "name": "dayForegroundPreset",
+      "label": "前景主色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#0d0d0d",
+      "note": "主标题、图标、强调文字、当前目录项等前景主色。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "dayForegroundCustom",
+      "label": "前景主色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "dayTextPreset",
+      "label": "正文颜色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#1e1e1e",
+      "note": "文章正文、闪念正文等长文文字颜色。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "dayTextCustom",
+      "label": "正文颜色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "dayMutedPreset",
+      "label": "次要文字色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#5d5d5d",
+      "note": "导语、日期、摘要、英文说明、页脚等次要文字。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "dayMutedCustom",
+      "label": "次要文字色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "dayLinkPreset",
+      "label": "链接色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#0d0d0d",
+      "note": "正文超链接与文章列表链接的白天颜色。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "dayLinkCustom",
+      "label": "链接色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "dayLinkHoverPreset",
+      "label": "链接悬停色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#000000",
+      "note": "鼠标悬停在链接上时的白天颜色。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "dayLinkHoverCustom",
+      "label": "链接悬停色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "dayBorderPreset",
+      "label": "边框线色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#e2e2e2",
+      "note": "菜单栏下线、研究卡片边框、主分隔线的白天颜色。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "dayBorderCustom",
+      "label": "边框线色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "daySubtlePreset",
+      "label": "浅色底 / 辅助线色 · 色板",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "card": "color",
+      "value": "#efefef",
+      "note": "标签胶囊、按钮浅底、目录悬停、行内代码底等辅助底色。可点击色板，或填写下方自定义色值覆盖。"
+    },
+    {
+      "name": "daySubtleCustom",
+      "label": "浅色底 / 辅助线色 · 自定义色值",
+      "group": "外观 · 白天配色",
+      "type": "input",
+      "value": "",
+      "note": "填写精确颜色后优先于色板；留空使用色板颜色。支持 #hex、rgb()/rgba()、hsl()/hsla()，不合法的值会自动回退。"
+    },
+    {
+      "name": "footerTagline",
+      "label": "页脚标语",
+      "group": "首页 · 页脚",
+      "type": "textarea",
+      "value": "持续观察，独立思考，记录真实。",
+      "note": "支持多行：按填写的换行原样逐行居中显示，不会自动添加站点名称或「·」前缀。留空则整个页脚不占空间。"
+    },
+    {
+      "name": "openPostToc",
+      "label": "文章页显示目录",
+      "group": "阅读",
+      "type": "switch",
+      "value": true,
+      "note": "宽屏时目录在前景容器左侧留白中跟随滚动；较窄屏幕放在正文上方。没有小标题的文章保留「正文」入口。"
+    },
+    {
+      "name": "customCss",
+      "label": "自定义 CSS",
+      "group": "高级",
+      "type": "textarea",
+      "value": "",
+      "note": "追加到页面头部，用于覆盖主题默认样式。"
+    }
+  ]
+}

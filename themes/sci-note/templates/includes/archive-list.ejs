@@ -1,0 +1,63 @@
+<%
+  var archivePosts = posts || [];
+  var archiveYears = [];
+  archivePosts.forEach(function(item) {
+    var year = String(item.date || item.dateFormat || '').substring(0, 4);
+    if (year && archiveYears.indexOf(year) === -1) archiveYears.push(year);
+  });
+  var cleanArchiveText = function(value) {
+    var text = String(value || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/<[^>]*$/g, '…')
+      .replace(/&nbsp;|&#160;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&hellip;|&#8230;|&#x2026;/gi, '…')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return text
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/<[^>]*$/g, '…')
+      .replace(/作者[：:]\s*[^\s。]+/g, ' ')
+      .replace(/链接[：:]\s*\S+/g, ' ')
+      .replace(/来源[：:]\s*[^\s。]+/g, ' ')
+      .replace(/著作权归作者所有[，,。.]?\s*/g, ' ')
+      .replace(/商业转载请联系作者获得授权[，,。.]?\s*/g, ' ')
+      .replace(/非商业转载请注明出处[。.]?\s*/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+%>
+<% if (archivePosts.length) { %>
+  <div class="archive-list">
+    <% archiveYears.forEach(function(year) { %>
+      <% var yearPosts = archivePosts.filter(function(item) { return String(item.date || item.dateFormat || '').substring(0, 4) === year; }); %>
+      <section class="archive-year" aria-label="<%= year %> 年">
+        <header class="archive-year-head">
+          <h2 class="archive-year-label"><%= year %></h2>
+          <span class="archive-year-count"><%= yearPosts.length %> 篇</span>
+        </header>
+        <ol class="archive-entries">
+          <% yearPosts.forEach(function(post) { %>
+            <% var archiveSummary = cleanArchiveText(post.description) || cleanArchiveText(post.abstract); %>
+            <li class="archive-entry">
+              <a class="archive-entry-link" href="<%= post.link %>">
+                <time class="archive-entry-date" datetime="<%= post.date %>"><%= String(post.dateFormat || '').replace(/-/g, '.') %></time>
+                <span class="archive-entry-body">
+                  <span class="archive-entry-title"><%= post.title %></span>
+                  <% if (archiveSummary) { %><span class="archive-entry-summary"><%= archiveSummary %></span><% } %>
+                </span>
+                <% if (post.categories && post.categories.length) { %><span class="archive-entry-category"><%= post.categories[0].name %></span><% } %>
+              </a>
+            </li>
+          <% }); %>
+        </ol>
+      </section>
+    <% }); %>
+  </div>
+<% } else { %>
+  <p class="empty-note">这里还没有文章。</p>
+<% } %>

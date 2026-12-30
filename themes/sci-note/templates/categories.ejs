@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: '分类 | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="listing-section taxonomy-section" aria-labelledby="page-title">
+          <div class="latest-head listing-head">
+            <h1 class="section-heading" id="page-title">分类</h1>
+            <span class="section-kicker">CATEGORIES</span>
+          </div>
+          <% var allCategories = categories || []; %>
+          <% if (allCategories.length) { %>
+            <div class="category-grid">
+              <% allCategories.forEach(function(category, index) { %>
+                <a class="category-card" href="<%= category.link %>">
+                  <span class="category-card-index"><%= ('0' + (index + 1)).slice(-2) %></span>
+                  <span class="category-card-body">
+                    <span class="category-card-title"><%= category.name %></span>
+                    <% if (category.description) { %><span class="category-card-desc"><%= category.description %></span><% } %>
+                  </span>
+                  <% if (category.count) { %><span class="category-card-count"><%= category.count %> 篇</span><% } %>
+                  <span class="category-card-arrow" aria-hidden="true">→</span>
+                </a>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="empty-note">这里还没有分类。</p>
+          <% } %>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+  </body>
+</html>

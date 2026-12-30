@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: '页面未找到 | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="not-found">
+          <p class="not-found-code">404</p>
+          <h1 class="not-found-title">这一页没有被显影。</h1>
+          <p class="not-found-desc">它可能已被移动、改名，或从未存在过。</p>
+          <a class="button-link" href="/"><span aria-hidden="true">←</span> 回到首页</a>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+  </body>
+</html>
