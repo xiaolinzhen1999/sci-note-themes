@@ -1,0 +1,106 @@
+<%
+  var themeCfg = (site && site.customConfig) || {};
+  var validRgbChannel = function(token) {
+    var match = /^([+-]?(?:\d+\.?\d*|\.\d+))(%?)$/.exec(token);
+    if (!match) return false;
+    var value = parseFloat(match[1]);
+    return match[2] ? (value >= 0 && value <= 100) : (value >= 0 && value <= 255);
+  };
+  var validAlpha = function(token) {
+    var match = /^([+-]?(?:\d+\.?\d*|\.\d+))(%?)$/.exec(token);
+    if (!match) return false;
+    var value = parseFloat(match[1]);
+    return match[2] ? (value >= 0 && value <= 100) : (value >= 0 && value <= 1);
+  };
+  var validPercent = function(token) {
+    var match = /^([+-]?(?:\d+\.?\d*|\.\d+))%$/.exec(token);
+    if (!match) return false;
+    var value = parseFloat(match[1]);
+    return value >= 0 && value <= 100;
+  };
+  var validHue = function(token) {
+    return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:deg|grad|rad|turn)?$/i.test(token);
+  };
+  var validColorFunction = function(name, body) {
+    var isRgb = name === 'rgb' || name === 'rgba';
+    var parts;
+    var alpha = null;
+    if (body.indexOf(',') !== -1) {
+      parts = body.split(',');
+      for (var i = 0; i < parts.length; i++) parts[i] = parts[i].trim();
+      if (parts.length !== 3 && parts.length !== 4) return false;
+      if (parts.length === 4) alpha = parts.pop();
+    } else {
+      var slashParts = body.split('/');
+      if (slashParts.length > 2) return false;
+      parts = slashParts[0].trim().split(/\s+/);
+      if (parts.length !== 3) return false;
+      if (slashParts.length === 2) {
+        alpha = slashParts[1].trim();
+        if (!alpha) return false;
+      }
+    }
+    if (isRgb) {
+      if (!validRgbChannel(parts[0]) || !validRgbChannel(parts[1]) || !validRgbChannel(parts[2])) return false;
+    } else {
+      if (!validHue(parts[0]) || !validPercent(parts[1]) || !validPercent(parts[2])) return false;
+    }
+    if (alpha !== null && !validAlpha(alpha)) return false;
+    return true;
+  };
+  var isColor = function(value) {
+    if (!value) return false;
+    if (/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)) return true;
+    var fn = /^(rgb|rgba|hsl|hsla)\(([^()]*)\)$/i.exec(value);
+    return fn ? validColorFunction(fn[1].toLowerCase(), fn[2]) : false;
+  };
+  var chooseColor = function(presetName, customName, fallback) {
+    var custom = typeof themeCfg[customName] === 'string' ? themeCfg[customName].trim() : '';
+    if (custom && isColor(custom)) return custom;
+    var preset = typeof themeCfg[presetName] === 'string' ? themeCfg[presetName].trim() : '';
+    if (preset && isColor(preset)) return preset;
+    return fallback;
+  };
+  var dayColors = {
+    bg: chooseColor('dayBgPreset', 'dayBgCustom', '#fcfcfc'),
+    foreground: chooseColor('dayForegroundPreset', 'dayForegroundCustom', '#0d0d0d'),
+    text: chooseColor('dayTextPreset', 'dayTextCustom', '#1e1e1e'),
+    muted: chooseColor('dayMutedPreset', 'dayMutedCustom', '#5d5d5d'),
+    link: chooseColor('dayLinkPreset', 'dayLinkCustom', '#0d0d0d'),
+    linkHover: chooseColor('dayLinkHoverPreset', 'dayLinkHoverCustom', '#000000'),
+    border: chooseColor('dayBorderPreset', 'dayBorderCustom', '#e2e2e2'),
+    subtle: chooseColor('daySubtlePreset', 'daySubtleCustom', '#efefef')
+  };
+  var widthInput = typeof themeCfg.foregroundWidth === 'number' ? String(themeCfg.foregroundWidth) : themeCfg.foregroundWidth;
+  var widthMatch = typeof widthInput === 'string' ? /^(\d+)(?:px)?$/i.exec(widthInput.trim()) : null;
+  var foregroundWidth = widthMatch && parseInt(widthMatch[1], 10) > 0 ? parseInt(widthMatch[1], 10) : 922;
+%>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#fcfcfc" />
+<script src="/scripts/appearance.js?v=<%= site.utils.now %>"></script>
+<title><%= siteTitle %></title>
+<link rel="shortcut icon" href="/favicon.ico?v=<%= site.utils.now %>">
+<link rel="stylesheet" href="/styles/main.css">
+<style id="theme-variables">
+:root {
+  --bg: <%= dayColors.bg %>;
+  --ink: <%= dayColors.foreground %>;
+  --body-ink: <%= dayColors.text %>;
+  --muted: <%= dayColors.muted %>;
+  --link: <%= dayColors.link %>;
+  --link-hover: <%= dayColors.linkHover %>;
+  --line: <%= dayColors.border %>;
+  --chip: <%= dayColors.subtle %>;
+  --frame-max: <%= foregroundWidth %>px;
+}
+</style>
+<% if (themeConfig.feedEnabled) { %>
+<link rel="alternate" type="application/rss+xml" title="<%= siteTitle %> - Feed" href="/feed.xml">
+<% } %>
+<% if (site.customConfig && site.customConfig.customCss) { %>
+<style>
+<%- site.customConfig.customCss %>
+</style>
+<% } %>

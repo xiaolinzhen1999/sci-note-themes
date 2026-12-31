@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: category.name + ' | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="listing-section taxonomy-section" aria-labelledby="page-title">
+          <div class="latest-head listing-head">
+            <div class="listing-title-wrap">
+              <p class="listing-eyebrow">分类 / CATEGORY</p>
+              <h1 class="section-heading" id="page-title"><%= category.name %></h1>
+            </div>
+            <a class="section-kicker listing-back" href="/categories">全部分类 <span aria-hidden="true">→</span></a>
+          </div>
+          <% if (category.description) { %><p class="listing-dek"><%= category.description %></p><% } %>
+          <%- include('./includes/post-list', { posts: posts || [] }) %>
+          <%- include('./includes/pagination') %>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+  </body>
+</html>

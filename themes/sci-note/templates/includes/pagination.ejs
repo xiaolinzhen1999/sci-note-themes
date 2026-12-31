@@ -1,0 +1,12 @@
+<% if (typeof pagination !== 'undefined' && pagination && (pagination.prev || pagination.next)) { %>
+  <nav class="pagination-container" aria-label="分页">
+    <% if (pagination.prev) { %>
+      <a href="<%= pagination.prev %>" class="pagination-link prev-page" rel="prev"><span aria-hidden="true">←</span> 上一页</a>
+    <% } else { %>
+      <span class="pagination-spacer" aria-hidden="true"></span>
+    <% } %>
+    <% if (pagination.next) { %>
+      <a href="<%= pagination.next %>" class="pagination-link next-page" rel="next">下一页 <span aria-hidden="true">→</span></a>
+    <% } %>
+  </nav>
+<% } %>

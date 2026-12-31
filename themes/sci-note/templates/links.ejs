@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: '友链 | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="listing-section links-section" aria-labelledby="page-title">
+          <div class="latest-head listing-head">
+            <h1 class="section-heading" id="page-title">友链</h1>
+            <span class="section-kicker">FRIENDS &amp; LINKS</span>
+          </div>
+          <% var linkList = (site.customConfig && site.customConfig.links) || []; %>
+          <% if (linkList.length) { %>
+            <div class="link-grid">
+              <% linkList.forEach(function(friend) { %>
+                <%
+                  var friendName = friend.siteName || friend.name || '未命名站点';
+                  var friendUrl = friend.siteLink || friend.url || '#';
+                  var friendInitial = Array.from(friendName)[0] || '?';
+                %>
+                <a class="link-card" href="<%= friendUrl %>" target="_blank" rel="noopener noreferrer">
+                  <span class="link-avatar<%= friend.avatar ? '' : ' is-fallback' %>">
+                    <% if (friend.avatar) { %>
+                      <img src="<%= friend.avatar %>" alt="" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()">
+                    <% } %>
+                    <span class="link-initial"><%= friendInitial %></span>
+                  </span>
+                  <span class="link-card-body">
+                    <span class="link-name"><%= friendName %></span>
+                    <% var friendDesc = friend.description || friend.desc; %>
+                    <% if (friendDesc) { %><span class="link-desc"><%= friendDesc %></span><% } %>
+                  </span>
+                  <span class="link-arrow" aria-hidden="true">↗</span>
+                </a>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <p class="empty-note">还没有友链。</p>
+          <% } %>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+  </body>
+</html>

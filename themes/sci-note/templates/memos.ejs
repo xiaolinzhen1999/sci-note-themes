@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: '闪念 | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="listing-section memos-section" aria-labelledby="page-title">
+          <div class="latest-head listing-head">
+            <h1 class="section-heading" id="page-title">闪念</h1>
+            <span class="section-kicker">MEMOS</span>
+          </div>
+          <% var memoList = memos || []; %>
+          <% if (memoList.length) { %>
+            <div class="memo-list">
+              <% memoList.forEach(function(memo) { %>
+                <article class="memo-item" data-memo>
+                  <time class="memo-time" datetime="<%= memo.createdAtISO || memo.createdAt || memo.dateFormat %>"><%= memo.createdAt || memo.dateFormat %></time>
+                  <div class="memo-content post-content"><%- memo.content %></div>
+                  <% if (memo.tags && memo.tags.length) { %>
+                    <div class="memo-tags">
+                      <% memo.tags.forEach(function(tag) { %><span class="tag-chip"># <%= tag %></span><% }); %>
+                    </div>
+                  <% } %>
+                </article>
+              <% }); %>
+            </div>
+            <button type="button" class="load-more" id="memo-more" hidden>加载更多</button>
+          <% } else { %>
+            <p class="empty-note">这里还没有闪念。</p>
+          <% } %>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+    <script>
+      (function () {
+        var PAGE_SIZE = 20;
+        var items = document.querySelectorAll('[data-memo]');
+        var btn = document.getElementById('memo-more');
+        if (!btn || items.length <= PAGE_SIZE) return;
+        var shown = PAGE_SIZE;
+        for (var i = PAGE_SIZE; i < items.length; i++) items[i].hidden = true;
+        btn.hidden = false;
+        btn.addEventListener('click', function () {
+          var end = Math.min(shown + PAGE_SIZE, items.length);
+          for (var j = shown; j < end; j++) items[j].hidden = false;
+          shown = end;
+          if (shown >= items.length) btn.hidden = true;
+        });
+      })();
+    </script>
+  </body>
+</html>

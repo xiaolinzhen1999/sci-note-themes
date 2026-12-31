@@ -1,0 +1,148 @@
+<%
+  var cfg = (site && site.customConfig) || {};
+  var postTags = (post && post.tags) || [];
+  var postCategories = (post && post.categories) || [];
+  var showToc = cfg.openPostToc !== false;
+  var tocHtml = post.toc ? String(post.toc).trim() : '';
+  var dotDate = String(post.dateFormat || '').replace(/-/g, '.');
+%>
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: post.title + ' | ' + themeConfig.siteName }) %>
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+  </head>
+  <body class="article-page">
+    <div class="site-frame">
+      <%- include('./includes/header', { hideHeaderThemeToggle: true }) %>
+
+      <main class="site-main">
+        <div class="post-shell">
+          <article class="post-detail">
+            <header class="article-header">
+              <div class="article-meta">
+                <time datetime="<%= post.date %>"><%= dotDate %></time>
+                <% if (post.stats && post.stats.text) { %>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span><%= post.stats.text %></span>
+                <% } %>
+                <% if (postCategories.length) { %>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <a class="article-category" href="<%= postCategories[0].link %>"><%= postCategories[0].name %></a>
+                <% } %>
+              </div>
+              <h1 class="article-title"><%= post.title %></h1>
+              <% if (post.description) { %>
+                <p class="article-dek"><%= post.description %></p>
+              <% } %>
+              <% if (postTags.length) { %>
+                <div class="article-tags" aria-label="文章标签">
+                  <% postTags.forEach(function(tag) { %>
+                    <a class="tag-chip" href="<%= tag.link %>"><%= tag.name %></a>
+                  <% }); %>
+                </div>
+              <% } %>
+            </header>
+
+            <% if (themeConfig.showFeatureImage && post.feature) { %>
+              <figure class="article-cover">
+                <img class="post-feature-image" src="<%= post.feature %>" alt="<%= post.title %>">
+              </figure>
+            <% } %>
+
+            <div class="post-layout">
+              <% if (showToc) { %>
+                <aside class="article-toc" aria-label="文章目录">
+                  <div class="toc-title">目录 / CONTENTS</div>
+                  <% if (tocHtml) { %>
+                    <%- tocHtml %>
+                  <% } else { %>
+                    <ul class="markdownIt-TOC toc-fallback">
+                      <li><a href="#article-content">正文</a></li>
+                    </ul>
+                  <% } %>
+                </aside>
+              <% } %>
+
+              <div class="post-content-wrapper">
+                <div class="post-content" id="article-content">
+                  <%- post.content %>
+                </div>
+
+                <footer class="article-end">
+                  <span class="article-end-mark" aria-hidden="true"></span>
+                  <span>文章结束</span>
+                  <span class="article-end-mark" aria-hidden="true"></span>
+                </footer>
+              </div>
+            </div>
+          </article>
+
+          <% if ((post.prevPost || post.nextPost) && !post.hideInList) { %>
+            <nav class="post-nav" aria-label="相邻文章">
+              <% if (post.prevPost) { %>
+                <a class="post-nav-item post-nav-prev" href="<%= post.prevPost.link %>" rel="prev">
+                  <span class="post-nav-label"><span aria-hidden="true">←</span> 上一篇</span>
+                  <span class="post-nav-title"><%= post.prevPost.title %></span>
+                </a>
+              <% } else { %><span class="post-nav-spacer" aria-hidden="true"></span><% } %>
+              <% if (post.nextPost) { %>
+                <a class="post-nav-item post-nav-next" href="<%= post.nextPost.link %>" rel="next">
+                  <span class="post-nav-label">下一篇 <span aria-hidden="true">→</span></span>
+                  <span class="post-nav-title"><%= post.nextPost.title %></span>
+                </a>
+              <% } %>
+            </nav>
+          <% } %>
+
+          <% if (typeof commentSetting !== 'undefined' && commentSetting && commentSetting.showComment) { %>
+            <% if (commentSetting.commentPlatform === 'gitalk') { %>
+              <div class="comments-container"><%- include('./includes/gitalk') %></div>
+            <% } %>
+            <% if (commentSetting.commentPlatform === 'disqus') { %>
+              <div class="comments-container"><%- include('./includes/disqus') %></div>
+            <% } %>
+          <% } %>
+        </div>
+      </main>
+
+      <%- include('./includes/footer') %>
+    </div>
+
+    <div class="article-actions" aria-label="文章工具栏">
+      <button type="button" class="article-action article-theme-toggle" id="theme-toggle" aria-label="切换到夜间模式" title="切换到夜间模式" aria-pressed="false">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <div class="share-control">
+        <div class="share-panel" id="share-panel" role="group" aria-label="分享这篇文章" hidden>
+          <p class="share-panel-title">分享这篇文章</p>
+          <button type="button" class="share-option" id="share-copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>复制链接</span>
+          </button>
+          <button type="button" class="share-option" id="share-native" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span>系统分享</span>
+          </button>
+        </div>
+        <button type="button" class="article-action" id="share-post" aria-label="分享这篇文章" aria-haspopup="true" aria-expanded="false" aria-controls="share-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span>分享</span>
+        </button>
+      </div>
+      <button type="button" class="article-action" id="back-to-top" aria-label="回到顶部">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+        <span>回到顶部</span>
+      </button>
+    </div>
+    <div class="article-toast" id="article-toast" role="status" aria-live="polite"></div>
+
+    <script src="/scripts/article.js?v=<%= site.utils.now %>"></script>
+    <script>
+      if (window.hljs && typeof window.hljs.highlightAll === 'function') {
+        window.hljs.highlightAll();
+      }
+    </script>
+  </body>
+</html>

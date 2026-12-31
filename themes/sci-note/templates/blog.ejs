@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="<%= themeConfig.language || 'zh-CN' %>">
+  <head>
+    <%- include('./includes/head', { siteTitle: '全部文章 | ' + themeConfig.siteName }) %>
+  </head>
+  <body class="listing-page">
+    <div class="site-frame">
+      <%- include('./includes/header') %>
+      <main class="site-main">
+        <section class="listing-section blog-section" aria-labelledby="page-title">
+          <div class="latest-head listing-head">
+            <h1 class="section-heading" id="page-title">全部文章</h1>
+            <span class="section-kicker">ALL WRITING</span>
+          </div>
+          <%- include('./includes/post-list', { posts: posts || [] }) %>
+          <%- include('./includes/pagination') %>
+        </section>
+      </main>
+      <%- include('./includes/footer') %>
+    </div>
+  </body>
+</html>

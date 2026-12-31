@@ -1,0 +1,60 @@
+<%
+  var list = posts || [];
+  var cleanText = function(value) {
+    var text = String(value || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/<[^>]*$/g, '…')
+      .replace(/&nbsp;|&#160;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&hellip;|&#8230;|&#x2026;/gi, '…')
+      .replace(/&mdash;|&#8212;|&#x2014;/gi, '—')
+      .replace(/&ndash;|&#8211;|&#x2013;/gi, '–')
+      .replace(/&middot;|&#183;|&#x00b7;/gi, '·')
+      .replace(/&ldquo;|&#8220;|&#x201c;/gi, '“')
+      .replace(/&rdquo;|&#8221;|&#x201d;/gi, '”')
+      .replace(/&lsquo;|&#8216;|&#x2018;/gi, '‘')
+      .replace(/&rsquo;|&#8217;|&#x2019;/gi, '’')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/<[^>]*$/g, '…')
+      .replace(/\s+/g, ' ')
+      .trim();
+    // 摘录类文章常在开头保留“作者 / 链接 / 来源”等转载信息。
+    // 列表里只留下正文，避免首页摘要被一串署名和网址占满。
+    return text
+      .replace(/作者[：:]\s*[^\s。]+/g, ' ')
+      .replace(/链接[：:]\s*\S+/g, ' ')
+      .replace(/来源[：:]\s*[^\s。]+/g, ' ')
+      .replace(/著作权归作者所有[，,。.]?\s*/g, ' ')
+      .replace(/商业转载请联系作者获得授权[，,。.]?\s*/g, ' ')
+      .replace(/非商业转载请注明出处[。.]?\s*/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+  var dotDate = function(value) { return String(value || '').replace(/-/g, '.'); };
+%>
+<% if (list.length) { %>
+  <ol class="writing-list">
+    <% list.forEach(function(post) { %>
+      <li class="writing-item">
+        <div class="writing-meta">
+          <time datetime="<%= post.date %>"><%= dotDate(post.dateFormat) %></time>
+          <% if (post.categories && post.categories.length) { %>
+            <span class="writing-sep" aria-hidden="true">·</span>
+            <span><%= post.categories[0].name %></span>
+          <% } %>
+        </div>
+        <h3 class="writing-title"><a href="<%= post.link %>"><%= post.title %></a></h3>
+        <% var summary = cleanText(post.description) || cleanText(post.abstract); %>
+        <% if (summary) { %>
+          <p class="writing-summary"><%= summary %></p>
+        <% } %>
+      </li>
+    <% }); %>
+  </ol>
+<% } else { %>
+  <p class="empty-note">这里还没有文章。</p>
+<% } %>
